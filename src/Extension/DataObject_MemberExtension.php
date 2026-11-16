@@ -2,8 +2,8 @@
 
 namespace HudhaifaS\DOM\Extension;
 
+use SilverStripe\Core\Extension;
 use SilverStripe\Forms\FieldList;
-use SilverStripe\ORM\DataExtension;
 use SilverStripe\Security\Member;
 use SilverStripe\Security\Security;
 
@@ -14,7 +14,7 @@ use SilverStripe\Security\Security;
  * @deprecated use composer require hudhaifas/silverstripe-member-ownership
  */
 class DataObject_MemberExtension
-        extends DataExtension {
+        extends Extension {
 
     private static $has_one = [
         'CreatedBy' => Member::class,

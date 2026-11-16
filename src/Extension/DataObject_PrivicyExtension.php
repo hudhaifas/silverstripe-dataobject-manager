@@ -2,12 +2,11 @@
 
 namespace HudhaifaS\DOM\Extension;
 
+use SilverStripe\Core\Extension;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\ListboxField;
 use SilverStripe\Forms\OptionsetField;
 use SilverStripe\Forms\Tab;
-use SilverStripe\ORM\DataExtension;
-use SilverStripe\ORM\DataObject;
 use SilverStripe\Security\Group;
 use SilverStripe\Security\Member;
 use SilverStripe\Security\Permission;
@@ -19,7 +18,7 @@ use SilverStripe\Security\Security;
  * @version 1.0, Aug 7, 2017 - 11:32:11 PM
  */
 class DataObject_PrivicyExtension
-        extends DataExtension {
+        extends Extension {
 
     private static $db = [
         // Permession Level
@@ -124,7 +123,7 @@ class DataObject_PrivicyExtension
         }
 
         if ($member && is_numeric($member)) {
-            $member = DataObject::get_by_id('Member', $member);
+            $member = Member::get()->byID($member);
         }
 
         $cachedPermission = self::cache_permission_check('create', $member, $this->owner->ID);
@@ -150,7 +149,7 @@ class DataObject_PrivicyExtension
         }
 
         if ($member && is_numeric($member)) {
-            $member = DataObject::get_by_id('Member', $member);
+            $member = Member::get()->byID($member);
         }
 
         $cachedPermission = self::cache_permission_check('view', $member, $this->owner->ID);
@@ -190,7 +189,7 @@ class DataObject_PrivicyExtension
         }
 
         if ($member && is_numeric($member)) {
-            $member = DataObject::get_by_id('Member', $member);
+            $member = Member::get()->byID($member);
         }
 
         $cachedPermission = self::cache_permission_check('delete', $member, $this->owner->ID);
@@ -216,7 +215,7 @@ class DataObject_PrivicyExtension
         }
 
         if ($member && is_numeric($member)) {
-            $member = DataObject::get_by_id(Member::class, $member);
+            $member = Member::get()->byID($member);
         }
 
         $cachedPermission = self::cache_permission_check('edit', $member, $this->owner->ID);
@@ -260,7 +259,7 @@ class DataObject_PrivicyExtension
         }
 
         if ($member && is_numeric($member)) {
-            $member = DataObject::get_by_id('Member', $member);
+            $member = Member::get()->byID($member);
         }
 
         $memberID = $member ? $member->ID : '?';

@@ -8,7 +8,7 @@
  *
  *   php tests/run.php tests/OptimizationTest.php
  */
-
+use SilverStripe\Control\HTTPResponse_Exception;
 use SilverStripe\Forms\TextField;
 use TractorCow\Fluent\Model\Locale;
 use TractorCow\Fluent\State\FluentState;
@@ -63,7 +63,7 @@ function test_tabcontent_without_a_key_looks_nothing_up() {
 
     try {
         $controller->tabcontent();
-    } catch (SilverStripe\Control\HTTPResponse_Exception $error) {
+    } catch (HTTPResponse_Exception $error) {
     }
 
     assertSame(0, $controller->listLoads);

@@ -7,20 +7,19 @@
  * caller can see. A test marked "Current behaviour" pins something that is arguably a bug: fixing it should be a
  * deliberate change to the test, not a side effect.
  */
-
+use SilverStripe\Model\List\ArrayList;
+use SilverStripe\Model\List\PaginatedList;
+use SilverStripe\i18n\i18n;
+use SilverStripe\Model\ArrayData;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Control\HTTPResponse_Exception;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\Form;
-use SilverStripe\Forms\FormAction;
 use SilverStripe\Forms\HiddenField;
 use SilverStripe\Forms\TextField;
 use SilverStripe\Forms\DateField;
-use SilverStripe\ORM\ArrayList;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\FieldType\DBField;
-use SilverStripe\ORM\PaginatedList;
-use SilverStripe\View\ArrayData;
 use HudhaifaS\Forms\FrontendImageField;
 use HudhaifaS\Forms\FrontendRichTextField;
 use TractorCow\Fluent\Model\Locale;
@@ -1009,14 +1008,14 @@ function test_isRTL_and_Align() {
     assertSame(false, $controller->isRTL());
     assertSame('left', $controller->Align());
 
-    SilverStripe\i18n\i18n::$locale = 'ar_JO';
+    i18n::$locale = 'ar_JO';
     assertSame(true, $controller->isRTL());
     assertSame('right', $controller->Align());
 }
 
 function test_init_runs() {
     controller()->init();
-    SilverStripe\i18n\i18n::$locale = 'ar_JO';
+    i18n::$locale = 'ar_JO';
     controller()->init();
     assertTrue(true);
 }

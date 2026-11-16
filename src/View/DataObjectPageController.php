@@ -1,7 +1,12 @@
 <?php
 
+use SilverStripe\Model\List\ArrayList;
+use SilverStripe\Forms\Validation\RequiredFieldsValidator;
+use TractorCow\Fluent\State\FluentState;
+use TractorCow\Fluent\Model\Locale;
+use SilverStripe\Model\ArrayData;
+use SilverStripe\Model\List\SS_List;
 use HudhaifaS\DOM\Model\DiscoverableDataObject;
-use HudhaifaS\DOM\Model\SociableDataObject;
 use HudhaifaS\DOM\ORM\CachedPaginatedList;
 use HudhaifaS\Forms\FrontendFileField;
 use HudhaifaS\Forms\FrontendImageField;
@@ -10,24 +15,19 @@ use HudhaifaS\Forms\FrontendRichTextField;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPRequest;
-use SilverStripe\Core\Convert;
 use SilverStripe\Forms\DateField;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\Form;
 use SilverStripe\Forms\FormAction;
 use SilverStripe\Forms\HiddenField;
 use SilverStripe\Forms\HTMLEditor\HTMLEditorField;
-use SilverStripe\Forms\RequiredFields;
 use SilverStripe\Forms\TextField;
 use SilverStripe\i18n\i18n;
-use SilverStripe\ORM\ArrayList;
 use SilverStripe\ORM\DataList;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\FieldType\DBField;
 use SilverStripe\Security\Security;
-use SilverStripe\View\ArrayData;
 use SilverStripe\View\Requirements;
-use SilverStripe\View\ThemeResourceLoader;
 
 /**
  *
@@ -200,7 +200,7 @@ class DataObjectPageController
      * Subclasses override this for the DataObject they list, returning exactly the objects canViewSingle() would keep.
      * The default, null, means there is no such filter: a DataList is then paged in SQL and only the page is checked.
      *
-     * @return \SilverStripe\ORM\SS_List|null
+     * @return SS_List|null
      */
     protected function filterViewable($list) {
         return null;
@@ -541,7 +541,7 @@ class DataObjectPageController
         $this->getRecordActions($single, $actions);
 
         // Create Validators
-        $validator = new RequiredFields();
+        $validator = new RequiredFieldsValidator();
 
         $form = Form::create($this, 'ObjectEditForm', $fields, $actions, $validator);
 
@@ -593,7 +593,7 @@ class DataObjectPageController
         );
 
         // Create Validators
-        $validator = new RequiredFields();
+        $validator = new RequiredFieldsValidator();
 
         $form = Form::create($this, 'ImageEditForm', $fields, $actions, $validator);
 
@@ -640,7 +640,7 @@ class DataObjectPageController
         );
 
         // Create Validators
-        $validator = new RequiredFields();
+        $validator = new RequiredFieldsValidator();
 
         return Form::create($this, 'ImportantEditForm', $fields, $actions, $validator);
     }
@@ -815,7 +815,7 @@ class DataObjectPageController
      * This method dynamically appends the current request's action path (e.g., `show/123`)
      * to the localized page's base link, ensuring that cross-locale navigation maintains context.
      *
-     * @return \SilverStripe\ORM\ArrayList|null List of locales and their corresponding links,
+     * @return ArrayList|null List of locales and their corresponding links,
      *                                          or null if Fluent is not installed or not active
      */
     public function Locales(): ?ArrayList
@@ -824,17 +824,17 @@ class DataObjectPageController
             return $this->locales;
         }
 
-        if (!class_exists(\TractorCow\Fluent\State\FluentState::class) || !class_exists(TractorCow\Fluent\Model\Locale::class)) {
+        if (!class_exists(FluentState::class) || !class_exists(Locale::class)) {
             return $this->locales = null;
         }
 
-        $fluent = TractorCow\Fluent\State\FluentState::singleton();
+        $fluent = FluentState::singleton();
         $current = $fluent->getLocale();
         if (!$current) {
             return $this->locales = null;
         }
 
-        $locales = TractorCow\Fluent\Model\Locale::getCached();
+        $locales = Locale::getCached();
 
         $request = $this->getRequest();
         $action = $request->param('Action');
@@ -845,7 +845,7 @@ class DataObjectPageController
 
         foreach ($locales as $locale) {
             // Reload localised page in the correct locale
-            $page = $fluent->withState(function (TractorCow\Fluent\State\FluentState $state) use ($locale) {
+            $page = $fluent->withState(function (FluentState $state) use ($locale) {
                 $state->setLocale($locale->getLocale());
                 return $this->dataRecord->get()->byID($this->dataRecord->ID);
             });

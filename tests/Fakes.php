@@ -1,11 +1,11 @@
 <?php
 
+use SilverStripe\Model\List\ArrayList;
 use HudhaifaS\DOM\Model\DiscoverableDataObject;
 use HudhaifaS\DOM\Model\ManageableDataObject;
 use SilverStripe\Forms\DateField;
 use SilverStripe\Forms\HTMLEditor\HTMLEditorField;
 use SilverStripe\Forms\TextField;
-use SilverStripe\ORM\ArrayList;
 use SilverStripe\ORM\DataList;
 
 /**

@@ -2,8 +2,8 @@
 
 namespace HudhaifaS\DOM\Extension;
 
+use SilverStripe\Core\Extension;
 use SilverStripe\Forms\FieldList;
-use SilverStripe\ORM\DataExtension;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\DB;
 use SilverStripe\Security\Security;
@@ -14,7 +14,7 @@ use SilverStripe\Security\Security;
  * @version 1.0, May 14, 2018 - 10:10:11 PM
  */
 class DataObject_Views
-        extends DataExtension {
+        extends Extension {
 
     private static $db = [
         'NumView' => 'Int',

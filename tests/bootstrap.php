@@ -78,76 +78,6 @@ namespace SilverStripe\Control {
 
 namespace SilverStripe\ORM {
 
-    class ArrayList implements \IteratorAggregate, \Countable {
-
-        protected $items;
-
-        public function __construct(array $items = []) {
-            $this->items = array_values($items);
-        }
-
-        public static function create(...$args) {
-            return new static(...$args);
-        }
-
-        public function getIterator(): \Iterator {
-            return new \ArrayIterator($this->items);
-        }
-
-        public function count(): int {
-            return count($this->items);
-        }
-
-        public function toArray() {
-            return $this->items;
-        }
-
-        public function push($item) {
-            $this->items[] = $item;
-        }
-
-        public function first() {
-            return $this->items[0] ?? null;
-        }
-
-        public function byID($id) {
-            return $this->filter(['ID' => $id])->first();
-        }
-
-        /**
-         * Field => value matching, plus the "Field:PartialMatch" modifier searchObjects() uses
-         */
-        public function filter($filters) {
-            return new static(array_filter($this->items, function ($item) use ($filters) {
-                foreach ($filters as $key => $value) {
-                    [$field, $modifier] = array_pad(explode(':', $key, 2), 2, null);
-                    $actual = $item->$field;
-
-                    if ($modifier === 'PartialMatch') {
-                        if (stripos((string) $actual, (string) $value) === false) {
-                            return false;
-                        }
-                    } else if ($actual != $value) {
-                        return false;
-                    }
-                }
-
-                return true;
-            }));
-        }
-
-        public function filterByCallback($callback) {
-            $kept = [];
-            foreach ($this->items as $item) {
-                if ($callback($item, $this)) {
-                    $kept[] = $item;
-                }
-            }
-
-            return new ArrayList($kept);
-        }
-
-    }
 
     /**
      * A database-backed list: counting and limiting happen in SQL, and only iterating loads (and builds) records.
@@ -257,7 +187,7 @@ namespace SilverStripe\ORM {
         }
 
         public function filter($filters) {
-            return $this->derive((new ArrayList($this->items))->filter($filters)->toArray());
+            return $this->derive((new \SilverStripe\Model\List\ArrayList($this->items))->filter($filters)->toArray());
         }
 
         /**
@@ -271,7 +201,7 @@ namespace SilverStripe\ORM {
                 }
             }
 
-            return new ArrayList($kept);
+            return new \SilverStripe\Model\List\ArrayList($kept);
         }
 
     }
@@ -312,6 +242,106 @@ namespace SilverStripe\ORM {
             }
             $this->list->orderBy[$sort] = strtoupper($direction ?? 'ASC');
             return $this;
+        }
+
+    }
+
+
+    class DataObject {
+
+        /**
+         * Class name => list returned by DataObject::get()
+         */
+        public static $lists = [];
+
+        public static function get($class) {
+            return self::$lists[$class] ?? new \SilverStripe\Model\List\ArrayList();
+        }
+
+        public static function getSchema() {
+            return new class {
+                /**
+                 * The table of the class's base data class; here, the class's short name
+                 */
+                public function baseDataTable($class) {
+                    return substr(strrchr('\\' . $class, '\\'), 1);
+                }
+            };
+        }
+
+    }
+
+}
+
+namespace SilverStripe\Model\List {
+
+    class ArrayList implements \IteratorAggregate, \Countable {
+
+        protected $items;
+
+        public function __construct(array $items = []) {
+            $this->items = array_values($items);
+        }
+
+        public static function create(...$args) {
+            return new static(...$args);
+        }
+
+        public function getIterator(): \Iterator {
+            return new \ArrayIterator($this->items);
+        }
+
+        public function count(): int {
+            return count($this->items);
+        }
+
+        public function toArray() {
+            return $this->items;
+        }
+
+        public function push($item) {
+            $this->items[] = $item;
+        }
+
+        public function first() {
+            return $this->items[0] ?? null;
+        }
+
+        public function byID($id) {
+            return $this->filter(['ID' => $id])->first();
+        }
+
+        /**
+         * Field => value matching, plus the "Field:PartialMatch" modifier searchObjects() uses
+         */
+        public function filter($filters) {
+            return new static(array_filter($this->items, function ($item) use ($filters) {
+                foreach ($filters as $key => $value) {
+                    [$field, $modifier] = array_pad(explode(':', $key, 2), 2, null);
+                    $actual = $item->$field;
+
+                    if ($modifier === 'PartialMatch') {
+                        if (stripos((string) $actual, (string) $value) === false) {
+                            return false;
+                        }
+                    } else if ($actual != $value) {
+                        return false;
+                    }
+                }
+
+                return true;
+            }));
+        }
+
+        public function filterByCallback($callback) {
+            $kept = [];
+            foreach ($this->items as $item) {
+                if ($callback($item, $this)) {
+                    $kept[] = $item;
+                }
+            }
+
+            return new \SilverStripe\Model\List\ArrayList($kept);
         }
 
     }
@@ -399,7 +429,7 @@ namespace SilverStripe\ORM {
 
         public function getIterator(): \Iterator {
             // The framework limits a cloned list; a DataList turns that into an SQL LIMIT
-            if ($this->list instanceof DataList && $this->limitItems && $this->pageLength) {
+            if ($this->list instanceof \SilverStripe\ORM\DataList && $this->limitItems && $this->pageLength) {
                 return $this->list->limit($this->pageLength, $this->getPageStart())->getIterator();
             }
 
@@ -436,31 +466,29 @@ namespace SilverStripe\ORM {
                 }
             }
 
-            return new ArrayList($kept);
+            return new \SilverStripe\Model\List\ArrayList($kept);
         }
 
     }
 
-    class DataObject {
+}
 
-        /**
-         * Class name => list returned by DataObject::get()
-         */
-        public static $lists = [];
+namespace SilverStripe\Model {
 
-        public static function get($class) {
-            return self::$lists[$class] ?? new ArrayList();
+    class ArrayData {
+
+        private $map;
+
+        public function __construct($map = []) {
+            $this->map = $map;
         }
 
-        public static function getSchema() {
-            return new class {
-                /**
-                 * The table of the class's base data class; here, the class's short name
-                 */
-                public function baseDataTable($class) {
-                    return substr(strrchr('\\' . $class, '\\'), 1);
-                }
-            };
+        public static function create(...$args) {
+            return new static(...$args);
+        }
+
+        public function toMap() {
+            return $this->map;
         }
 
     }
@@ -487,23 +515,6 @@ namespace SilverStripe\ORM\FieldType {
 
 namespace SilverStripe\View {
 
-    class ArrayData {
-
-        private $map;
-
-        public function __construct($map = []) {
-            $this->map = $map;
-        }
-
-        public static function create(...$args) {
-            return new static(...$args);
-        }
-
-        public function toMap() {
-            return $this->map;
-        }
-
-    }
 
     class Requirements {
 
@@ -569,6 +580,10 @@ namespace SilverStripe\Forms {
         public function __construct($name = null, $title = null, $value = null) {
             $this->name = $name;
             $this->title = $title;
+            /**
+             * @deprecated FormField::Value() has been deprecated. It will be replaced by getFormattedValue() and getValue().
+             * See: https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
+             */
             $this->value = $value;
         }
 
@@ -586,6 +601,10 @@ namespace SilverStripe\Forms {
         }
 
         public function setValue($value) {
+            /**
+             * @deprecated FormField::Value() has been deprecated. It will be replaced by getFormattedValue() and getValue().
+             * See: https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
+             */
             $this->value = $value;
             return $this;
         }
@@ -643,10 +662,6 @@ namespace SilverStripe\Forms {
 
     }
 
-    class RequiredFields {
-
-    }
-
     class Form {
 
         public $controller;
@@ -676,6 +691,14 @@ namespace SilverStripe\Forms {
             $this->settings[$name] = $args[0] ?? true;
             return $this;
         }
+
+    }
+
+}
+
+namespace SilverStripe\Forms\Validation {
+
+    class RequiredFieldsValidator {
 
     }
 

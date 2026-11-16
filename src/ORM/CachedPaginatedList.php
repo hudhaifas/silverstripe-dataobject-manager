@@ -2,11 +2,11 @@
 
 namespace HudhaifaS\DOM\ORM;
 
+use SilverStripe\Model\List\PaginatedList;
 use ArrayIterator;
 use Iterator;
 use IteratorIterator;
 use SilverStripe\ORM\DataList;
-use SilverStripe\ORM\PaginatedList;
 
 /**
  * A PaginatedList that queries its page of a DataList once, however often it is looped.

@@ -1,5 +1,10 @@
 <?php
 
+use SilverStripe\ORM\DataObject;
+use SilverStripe\i18n\i18n;
+use TractorCow\Fluent\State\FluentState;
+use TractorCow\Fluent\Model\Locale;
+
 /**
  * Runs every test_* function in the given test files (default: DataObjectPageControllerTest.php) on plain PHP.
  *
@@ -88,10 +93,10 @@ function ids($list) {
  * Global state the stubs keep, cleared before each test
  */
 function resetState() {
-    SilverStripe\ORM\DataObject::$lists = [];
-    SilverStripe\i18n\i18n::$locale = 'en_US';
-    TractorCow\Fluent\State\FluentState::reset();
-    TractorCow\Fluent\Model\Locale::$cached = [];
+    DataObject::$lists = [];
+    i18n::$locale = 'en_US';
+    FluentState::reset();
+    Locale::$cached = [];
     Page::$byLocale = [];
     Page::$loads = 0;
     SelfFilteringObject::$filtered = 0;

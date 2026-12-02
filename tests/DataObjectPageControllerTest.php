@@ -11,6 +11,7 @@ use SilverStripe\Model\List\ArrayList;
 use SilverStripe\Model\List\PaginatedList;
 use SilverStripe\i18n\i18n;
 use SilverStripe\Model\ArrayData;
+use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Control\HTTPResponse_Exception;
 use SilverStripe\Forms\FieldList;
@@ -692,6 +693,15 @@ function test_picture_and_upload_render_the_image_values() {
 }
 
 /// Links
+
+function test_fullurl_renders_nothing_for_a_missing_url() {
+    // SS6's absoluteURL() is typed: a page with no default social image passes null and must not throw
+    $controller = controller(numbered(1));
+
+    assertSame('', $controller->FullURL(null));
+    assertSame('', $controller->FullURL(''));
+    assertSame(Director::absoluteURL('/x'), $controller->FullURL('/x'));
+}
 
 function test_fragment_links() {
     $controller = controller();

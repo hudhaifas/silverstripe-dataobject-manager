@@ -147,6 +147,15 @@ var loadModal = function (url) {
 };
 
 var initTabLoading = function () {
+    // Default tab tracker: a virtual page view on the GTM data layer. A site defines its own
+    // window.trackVirtualPageView before this runs to replace it.
+    if (typeof window.trackVirtualPageView !== 'function') {
+        window.trackVirtualPageView = function (path, title) {
+            window.dataLayer = window.dataLayer || [];
+            window.dataLayer.push({event: 'virtual_pageview', page_path: path, page_title: title});
+        };
+    }
+
     $('.tab-link').on('click', function (e) {
         e.preventDefault();
 

@@ -346,6 +346,23 @@ class DataObjectPageController
 
     }
 
+    /**
+     * The object the fragment actions (tabs, tabcontent, summary, related) describe: 404 when it doesn't exist and 403
+     * when the visitor couldn't see it on its show page either, so a fragment never gives away what show refuses.
+     */
+    protected function getViewableSingle() {
+        $single = $this->getCachedSingle();
+        if (!$single) {
+            return $this->httpError(404, 'That object could not be found!');
+        }
+
+        if (!$this->canViewSingle($single)) {
+            return $this->httpError(403, 'You are not allowed to view this object');
+        }
+
+        return $single;
+    }
+
     public function canViewSingle($single) {
         if(!$single) {
             return false;
@@ -381,7 +398,7 @@ class DataObjectPageController
     }
 
     public function tabs() {
-        $single = $this->getCachedSingle();
+        $single = $this->getViewableSingle();
 
         $tabs = $single->getObjectTabs();
 
@@ -411,7 +428,7 @@ class DataObjectPageController
         $page = $request->getVar('page') ?? 1;
 
         if ($tab) {
-            $content = $this->getCachedSingle()->getObjectTabContent($tab, $page);
+            $content = $this->getViewableSingle()->getObjectTabContent($tab, $page);
 
             return $this
                             ->customise([
@@ -423,7 +440,7 @@ class DataObjectPageController
     }
 
     public function summary() {
-        $single = $this->getCachedSingle();
+        $single = $this->getViewableSingle();
 
         return $this
                         ->customise([
@@ -459,7 +476,7 @@ class DataObjectPageController
     }
 
     public function related() {
-        $single = $this->getCachedSingle();
+        $single = $this->getViewableSingle();
 
         return $this
                         ->customise([

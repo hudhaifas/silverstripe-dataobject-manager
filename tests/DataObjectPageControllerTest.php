@@ -586,11 +586,48 @@ function test_tabs_rejects_duplicate_keys() {
     assertSame('Duplicate tab Key detected: a', $error->getMessage());
 }
 
-function test_tabs_for_an_unknown_object_is_an_error() {
-    // Current behaviour: no 404, the call on null fails
-    assertThrows(Error::class, function () {
+function test_tabs_for_an_unknown_object_is_a_404() {
+    $error = assertThrows(HTTPResponse_Exception::class, function () {
         controller(numbered(1), ['ID' => 2])->tabs();
     });
+
+    assertSame(404, $error->getCode());
+}
+
+/// The fragment actions refuse an object the visitor can't view, as its show page does
+
+function test_fragment_actions_refuse_an_object_the_visitor_cant_view() {
+    foreach (['tabs', 'summary', 'related'] as $action) {
+        $error = assertThrows(HTTPResponse_Exception::class, function () use ($action) {
+            controller(numbered(2, [2]), ['ID' => 2])->$action();
+        }, $action);
+
+        assertSame(403, $error->getCode(), $action);
+    }
+
+    $error = assertThrows(HTTPResponse_Exception::class, function () {
+        controller(numbered(2, [2]), ['ID' => 2, 'Key' => 'family'])->tabcontent();
+    });
+    assertSame(403, $error->getCode());
+}
+
+function test_fragment_actions_serve_an_object_the_visitor_can_view() {
+    foreach (['tabs', 'summary', 'related'] as $action) {
+        controller(numbered(2, [2]), ['ID' => 1])->$action();
+    }
+
+    $rendered = controller(numbered(2, [2]), ['ID' => 1, 'Key' => 'family'])->tabcontent();
+    assertSame('Includes/Single_TabContent', $rendered->template);
+}
+
+function test_fragment_actions_for_an_unknown_object_are_a_404() {
+    foreach (['summary', 'related'] as $action) {
+        $error = assertThrows(HTTPResponse_Exception::class, function () use ($action) {
+            controller(numbered(1), ['ID' => 9])->$action();
+        });
+
+        assertSame(404, $error->getCode(), $action);
+    }
 }
 
 function test_tabcontent_renders_the_tab_content() {
@@ -633,14 +670,6 @@ function test_summary_and_related_render_the_object() {
         assertSame(['Single'], array_keys($rendered->data));
         assertSame(3, $rendered->data['Single']->ID);
     }
-}
-
-function test_summary_and_related_for_an_unknown_object_render_nothing() {
-    // Current behaviour: no 404, the include gets a null Single
-    $controller = controller(numbered(1), ['ID' => 9]);
-
-    assertNull($controller->summary()->data['Single']);
-    assertNull($controller->related()->data['Single']);
 }
 
 function test_picture_and_upload_render_the_image_values() {

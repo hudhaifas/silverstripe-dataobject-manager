@@ -789,8 +789,10 @@ class DataObjectPageController
         }
     }
 
-    public function FullURL($url) {
-        return Director::absoluteURL($url);
+    public function FullURL(?string $url = null) {
+        // SS6 absoluteURL() is strictly typed; a missing link or image URL
+        // (e.g. no default social image set) must render empty, not throw.
+        return $url ? Director::absoluteURL($url) : '';
     }
 
     public function Align() {
